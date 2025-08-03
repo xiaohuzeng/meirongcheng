@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>查询调试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, button {
+            padding: 8px;
+            margin: 5px 0;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .debug-info {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>查询调试页面</h1>
+    
+    <div class="form-group">
+        <label for="queryName">顾客姓名:</label>
+        <input type="text" id="queryName" placeholder="请输入顾客姓名">
+    </div>
+    
+    <div class="form-group">
+        <label for="queryPhone">手机号:</label>
+        <input type="tel" id="queryPhone" placeholder="请输入手机号">
+    </div>
+    
+    <div class="form-group">
+        <label>
+            <input type="checkbox" id="queryRecent">
+            查询最近预约记录
+        </label>
+    </div>
+    
+    <button onclick="testQuery()">测试查询</button>
+    <button onclick="clearResults()">清空结果</button>
+    
+    <div id="debugInfo" class="debug-info"></div>
+    <div id="results" class="results"></div>
+
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script>
+        // Supabase配置
+        const SUPABASE_URL = 'https://nwqziakiqysaxdfjlnia.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im53cXppYWtpcXlzYXhkZmpsbmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQxMDA2MzAsImV4cCI6MjA2OTY3NjYzMH0.tLosbI8lDHo2_OuFbNMT6MuCuPLk2WpoqXmXqoMalgU';
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        function addDebugInfo(message) {
+            const debugInfo = document.getElementById('debugInfo');
+            debugInfo.innerHTML += '<div>' + new Date().toLocaleTimeString() + ': ' + message + '</div>';
+        }
+        
+        async function testQuery() {
+            const queryName = document.getElementById('queryName').value.trim();
+            const queryPhone = document.getElementById('queryPhone').value.trim();
+            const queryRecent = document.getElementById('queryRecent').checked;
+            
+            addDebugInfo('开始查询...');
+            addDebugInfo(`查询条件: 姓名=${queryName}, 手机号=${queryPhone}, 最近=${queryRecent}`);
+            
+            try {
+                let query = supabase
+                    .from('appointments')
+                    .select(`
+                        *,
+                        customers(name, phone),
+                        services(name, price, duration)
+                    `)
+                    .order('appointment_date', { ascending: false });
+                
+                if (queryRecent) {
+                    const thirtyDaysAgo = new Date();
+                    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                    query = query.gte('appointment_date', thirtyDaysAgo.toISOString().split('T')[0]);
+                    addDebugInfo('查询最近30天的预约');
+                } else {
+                    if (queryName && queryPhone) {
+                        query = query.eq('customers.phone', queryPhone)
+                                   .ilike('customers.name', `%${queryName}%`);
+                        addDebugInfo('组合查询: 姓名+手机号');
+                    } else if (queryPhone) {
+                        query = query.eq('customers.phone', queryPhone);
+                        addDebugInfo('按手机号精确查询');
+                    } else if (queryName) {
+                        query = query.ilike('customers.name', `%${queryName}%`);
+                        addDebugInfo('按姓名模糊查询');
+                    } else {
+                        addDebugInfo('错误: 没有查询条件');
+                        return;
+                    }
+                }
+                
+                const { data, error } = await query;
+                
+                if (error) {
+                    addDebugInfo('数据库错误: ' + error.message);
+                    throw error;
+                }
+                
+                addDebugInfo(`查询成功，返回 ${data ? data.length : 0} 条记录`);
+                
+                if (data && data.length > 0) {
+                    addDebugInfo('第一条记录: ' + JSON.stringify(data[0], null, 2));
+                }
+                
+                // 格式化数据
+                const formattedData = data.map(appointment => {
+                    const customer = appointment.customers || {};
+                    const service = appointment.services || {};
+                    
+                    return {
+                        id: appointment.id,
+                        customer_name: customer.name || '未知客户',
+                        customer_phone: customer.phone || '未知电话',
+                        service_name: service.name || '未知服务',
+                        price: service.price || 0,
+                        duration: service.duration || 0,
+                        appointment_date: appointment.appointment_date,
+                        start_time: appointment.start_time,
+                        end_time: appointment.end_time,
+                        status: appointment.status || 'pending',
+                        notes: appointment.notes
+                    };
+                });
+                
+                displayResults(formattedData);
+                
+            } catch (error) {
+                addDebugInfo('查询失败: ' + error.message);
+                console.error('查询失败:', error);
+            }
+        }
+        
+        function displayResults(appointments) {
+            const results = document.getElementById('results');
+            
+            if (appointments.length === 0) {
+                results.innerHTML = '<p>未找到相关预约记录</p>';
+                return;
+            }
+            
+            const html = `
+                <h3>查询结果 (${appointments.length} 条)</h3>
+                ${appointments.map(appointment => `
+                    <div style="border: 1px solid #ccc; margin: 10px 0; padding: 10px;">
+                        <h4>${appointment.service_name}</h4>
+                        <p><strong>顾客:</strong> ${appointment.customer_name} (${appointment.customer_phone})</p>
+                        <p><strong>时间:</strong> ${appointment.appointment_date} ${appointment.start_time}-${appointment.end_time}</p>
+                        <p><strong>价格:</strong> ¥${appointment.price}</p>
+                        <p><strong>状态:</strong> ${appointment.status}</p>
+                    </div>
+                `).join('')}
+            `;
+            
+            results.innerHTML = html;
+        }
+        
+        function clearResults() {
+            document.getElementById('debugInfo').innerHTML = '';
+            document.getElementById('results').innerHTML = '';
+        }
+    </script>
+</body>
+</html> 

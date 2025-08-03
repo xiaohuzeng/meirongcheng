@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美丽美容院 - 预约系统</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-spa"></i>
+                <h1>美丽美容院</h1>
+            </div>
+            <nav class="nav">
+                <a href="#home" class="nav-link active">首页</a>
+                <a href="#services" class="nav-link">服务项目</a>
+                <a href="#appointment" class="nav-link">在线预约</a>
+                <a href="#query" class="nav-link">预约查询</a>
+                <a href="#admin" class="nav-link">管理后台</a>
+            </nav>
+        </header>
+
+        <!-- 主要内容 -->
+        <main class="main">
+            <!-- 首页 -->
+            <section id="home" class="section active">
+                <div class="hero">
+                    <h2>专业美容服务</h2>
+                    <p>为您提供专业的面部护理、身体按摩、美甲美睫等服务</p>
+                    <button class="btn btn-primary" onclick="showSection('appointment')">
+                        <i class="fas fa-calendar-plus"></i>
+                        立即预约
+                    </button>
+                </div>
+                
+                <div class="features">
+                    <div class="feature">
+                        <i class="fas fa-clock"></i>
+                        <h3>营业时间</h3>
+                        <p>周一至周六: 9:00-18:00<br>周日: 10:00-17:00</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-phone"></i>
+                        <h3>联系电话</h3>
+                        <p>138-0013-8000</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h3>店铺地址</h3>
+                        <p>北京市朝阳区美容街123号</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 服务项目 -->
+            <section id="services" class="section">
+                <h2>服务项目</h2>
+                <div class="services-grid" id="servicesGrid">
+                    <!-- 服务项目将通过JavaScript动态加载 -->
+                </div>
+            </section>
+
+            <!-- 在线预约 -->
+            <section id="appointment" class="section">
+                <h2>在线预约</h2>
+                <div class="appointment-form">
+                    <form id="appointmentForm">
+                        <div class="form-group">
+                            <label for="customerName">姓名 *</label>
+                            <input type="text" id="customerName" name="customerName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="customerPhone">手机号 *</label>
+                            <input type="tel" id="customerPhone" name="customerPhone" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="customerEmail">邮箱</label>
+                            <input type="email" id="customerEmail" name="customerEmail">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="serviceSelect">服务项目 *</label>
+                            <select id="serviceSelect" name="serviceSelect" required>
+                                <option value="">请选择服务项目</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="appointmentDate">预约日期 *</label>
+                            <input type="date" id="appointmentDate" name="appointmentDate" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="timeSlot">时间段 *</label>
+                            <select id="timeSlot" name="timeSlot" required>
+                                <option value="">请先选择日期和服务</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="appointmentNotes">备注</label>
+                            <textarea id="appointmentNotes" name="appointmentNotes" rows="3"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i>
+                            提交预约
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 预约查询 -->
+            <section id="query" class="section">
+                <h2>预约查询</h2>
+                <div class="query-form">
+                    <form id="queryForm">
+                        <div class="form-group">
+                            <label for="queryName">顾客姓名</label>
+                            <input type="text" id="queryName" name="queryName" placeholder="请输入顾客姓名（可选）">
+                        </div>
+                        <div class="form-group">
+                            <label for="queryPhone">手机号</label>
+                            <input type="tel" id="queryPhone" name="queryPhone" placeholder="请输入手机号（可选）">
+                        </div>
+                        <div class="query-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="queryRecent" name="queryRecent">
+                                <span>查询最近预约记录</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i>
+                                查询预约
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="clearQueryForm()">
+                                <i class="fas fa-times"></i>
+                                清空
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="query-results" id="queryResults">
+                    <!-- 查询结果将在这里显示 -->
+                </div>
+            </section>
+
+            <!-- 管理后台 -->
+            <section id="admin" class="section">
+                <div class="admin-panel" id="adminPanel">
+                    <!-- 管理后台头部 -->
+                    <div class="admin-header">
+                        <h2>后台管理</h2>
+                        <p>管理所有预约记录和服务状态</p>
+                    </div>
+                    
+                    <!-- 筛选和统计区域 -->
+                    <div class="admin-controls">
+                        <div class="filter-section">
+                            <div class="filter-group">
+                                <label>状态筛选:</label>
+                                <select id="statusFilter" class="filter-select">
+                                    <option value="">全部状态</option>
+                                    <option value="pending">待确认</option>
+                                    <option value="confirmed">已确认</option>
+                                    <option value="completed">已完成</option>
+                                    <option value="cancelled">已取消</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label>日期筛选:</label>
+                                <input type="date" id="dateFilter" class="filter-input">
+                            </div>
+                            <button class="btn btn-secondary" onclick="refreshAdminData()">
+                                <i class="fas fa-sync-alt"></i>
+                                刷新数据
+                            </button>
+                        </div>
+                        
+                        <!-- 统计卡片 -->
+                        <div class="stats-cards">
+                            <div class="stat-card">
+                                <div class="stat-number" id="totalAppointments">0</div>
+                                <div class="stat-label">总预约数</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="pendingAppointments">0</div>
+                                <div class="stat-label">待确认</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="confirmedAppointments">0</div>
+                                <div class="stat-label">已确认</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="completedAppointments">0</div>
+                                <div class="stat-label">已完成</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 管理标签页 -->
+                    <div class="admin-tabs">
+                        <button class="tab-btn active" data-tab="appointments">预约管理</button>
+                        <button class="tab-btn" data-tab="customers">客户管理</button>
+                        <button class="tab-btn" data-tab="services">服务管理</button>
+                        <button class="tab-btn" data-tab="beauticians">美容师管理</button>
+                    </div>
+                    
+                    <div class="tab-content">
+                        <div id="appointments" class="tab-pane active">
+                            <div class="appointments-container">
+                                <div class="appointments-header">
+                                    <h3>预约管理</h3>
+                                    <div class="appointments-actions">
+                                        <button class="btn btn-primary" onclick="showPendingOnly()">
+                                            <i class="fas fa-clock"></i>
+                                            只看待确认
+                                        </button>
+                                        <button class="btn btn-secondary" onclick="showAllAppointments()">
+                                            <i class="fas fa-list"></i>
+                                            显示全部
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="appointments-list" id="appointmentsList">
+                                    <!-- 预约列表将在这里显示 -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="customers" class="tab-pane">
+                            <h3>客户管理</h3>
+                            <div class="customers-list" id="customersList">
+                                <!-- 客户列表将在这里显示 -->
+                            </div>
+                        </div>
+                        
+                        <div id="services" class="tab-pane">
+                            <h3>服务管理</h3>
+                            <div class="services-list" id="servicesList">
+                                <!-- 服务列表将在这里显示 -->
+                            </div>
+                        </div>
+                        
+                        <div id="beauticians" class="tab-pane">
+                            <h3>美容师管理</h3>
+                            <div class="beauticians-list" id="beauticiansList">
+                                <!-- 美容师列表将在这里显示 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>&copy; 2024 美丽美容院. 保留所有权利.</p>
+        </footer>
+    </div>
+
+    <!-- 加载提示 -->
+    <div id="loading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>加载中...</p>
+    </div>
+
+    <!-- 消息提示 -->
+    <div id="message" class="message" style="display: none;">
+        <span id="messageText"></span>
+        <button class="message-close">&times;</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="app.js"></script>
+</body>
+</html> 

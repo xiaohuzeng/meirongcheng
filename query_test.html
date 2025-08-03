@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>预约查询功能测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        .query-options {
+            margin-bottom: 15px;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .checkbox-label input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h2>预约查询功能测试</h2>
+        <p>这个页面用于测试修复后的预约查询功能。</p>
+        
+        <div class="form-group">
+            <label for="testName">顾客姓名:</label>
+            <input type="text" id="testName" placeholder="请输入顾客姓名（可选）">
+        </div>
+        
+        <div class="form-group">
+            <label for="testPhone">手机号:</label>
+            <input type="tel" id="testPhone" placeholder="请输入手机号（可选）">
+        </div>
+        
+        <div class="query-options">
+            <label class="checkbox-label">
+                <input type="checkbox" id="testRecent">
+                <span>查询最近预约记录</span>
+            </label>
+        </div>
+        
+        <div class="form-group">
+            <button class="btn" onclick="testQuery()">测试查询</button>
+            <button class="btn btn-secondary" onclick="clearTestForm()">清空</button>
+        </div>
+        
+        <div id="testResult" class="result" style="display: none;">
+            <h3>测试结果:</h3>
+            <div id="resultContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟查询数据
+        const mockAppointments = [
+            {
+                id: 1,
+                customer_name: '张三',
+                customer_phone: '13800138000',
+                service_name: '美睫服务',
+                price: 168,
+                duration: 60,
+                appointment_date: '2024-01-15',
+                start_time: '10:00',
+                end_time: '11:00',
+                status: 'confirmed',
+                notes: '客户要求自然款睫毛'
+            },
+            {
+                id: 2,
+                customer_name: '李四',
+                customer_phone: '13900139000',
+                service_name: '面部护理',
+                price: 298,
+                duration: 90,
+                appointment_date: '2024-01-16',
+                start_time: '14:00',
+                end_time: '15:30',
+                status: 'pending',
+                notes: ''
+            },
+            {
+                id: 3,
+                customer_name: '王五',
+                customer_phone: '13700137000',
+                service_name: '美甲服务',
+                price: 128,
+                duration: 45,
+                appointment_date: '2024-01-17',
+                start_time: '16:00',
+                end_time: '16:45',
+                status: 'completed',
+                notes: '客户喜欢粉色系'
+            }
+        ];
+
+        function testQuery() {
+            const name = document.getElementById('testName').value.trim();
+            const phone = document.getElementById('testPhone').value.trim();
+            const queryRecent = document.getElementById('testRecent').checked;
+            
+            const resultDiv = document.getElementById('testResult');
+            const resultContent = document.getElementById('resultContent');
+            
+            // 验证查询条件
+            if (!queryRecent && !name && !phone) {
+                resultContent.innerHTML = '<p style="color: orange;">请至少输入姓名或手机号，或选择查询最近预约记录</p>';
+                resultDiv.style.display = 'block';
+                return;
+            }
+            
+            // 模拟查询逻辑
+            let filteredAppointments = [];
+            
+            if (queryRecent) {
+                // 模拟查询最近记录
+                filteredAppointments = mockAppointments.filter(apt => {
+                    const aptDate = new Date(apt.appointment_date);
+                    const thirtyDaysAgo = new Date();
+                    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                    return aptDate >= thirtyDaysAgo;
+                });
+            } else {
+                // 根据姓名和手机号筛选
+                filteredAppointments = mockAppointments.filter(apt => {
+                    let match = true;
+                    
+                    if (name) {
+                        match = match && apt.customer_name.includes(name);
+                    }
+                    
+                    if (phone) {
+                        match = match && apt.customer_phone.includes(phone);
+                    }
+                    
+                    return match;
+                });
+            }
+            
+            // 显示结果
+            if (filteredAppointments.length === 0) {
+                resultContent.innerHTML = '<p style="color: #6c757d; font-style: italic;">未找到相关预约记录</p>';
+            } else {
+                const statsHtml = `
+                    <div style="background: #f8f9fa; padding: 10px; border-radius: 4px; margin-bottom: 15px;">
+                        <p><strong>查询结果:</strong> 共找到 ${filteredAppointments.length} 条预约记录</p>
+                    </div>
+                `;
+                
+                const appointmentsHtml = filteredAppointments.map(apt => `
+                    <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #007bff;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h4 style="margin: 0; color: #007bff;">${apt.service_name}</h4>
+                            <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; background: ${getStatusColor(apt.status)}; color: white;">
+                                ${getStatusText(apt.status)}
+                            </span>
+                        </div>
+                        <div>
+                            <p><strong>顾客姓名:</strong> ${apt.customer_name}</p>
+                            <p><strong>联系电话:</strong> ${apt.customer_phone}</p>
+                            <p><strong>预约时间:</strong> ${apt.appointment_date} ${apt.start_time}</p>
+                            <p><strong>服务时长:</strong> ${apt.duration}分钟</p>
+                            <p><strong>服务价格:</strong> ¥${apt.price}</p>
+                            ${apt.notes ? `<p><strong>备注:</strong> ${apt.notes}</p>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+                
+                resultContent.innerHTML = statsHtml + appointmentsHtml;
+            }
+            
+            resultDiv.style.display = 'block';
+        }
+
+        function clearTestForm() {
+            document.getElementById('testName').value = '';
+            document.getElementById('testPhone').value = '';
+            document.getElementById('testRecent').checked = false;
+            document.getElementById('testResult').style.display = 'none';
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': '待确认',
+                'confirmed': '已确认',
+                'completed': '已完成',
+                'cancelled': '已取消'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getStatusColor(status) {
+            const colorMap = {
+                'pending': '#ffc107',
+                'confirmed': '#28a745',
+                'completed': '#6c757d',
+                'cancelled': '#dc3545'
+            };
+            return colorMap[status] || '#6c757d';
+        }
+    </script>
+</body>
+</html> 

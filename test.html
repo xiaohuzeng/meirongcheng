@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时间段测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h2>时间段功能测试</h2>
+        <p>这个页面用于测试修复后的时间段功能。</p>
+        
+        <div class="form-group">
+            <label for="testDate">选择日期:</label>
+            <input type="date" id="testDate" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="testService">选择服务:</label>
+            <select id="testService" required>
+                <option value="">请选择服务</option>
+                <option value="1">美睫服务 - ¥168</option>
+                <option value="2">面部护理 - ¥298</option>
+                <option value="3">美甲服务 - ¥128</option>
+            </select>
+        </div>
+        
+        <button class="btn" onclick="testTimeSlots()">测试时间段</button>
+        
+        <div id="testResult" class="result" style="display: none;">
+            <h3>测试结果:</h3>
+            <div id="resultContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟服务数据
+        const services = [
+            { id: 1, name: '美睫服务', price: 168, duration: 60 },
+            { id: 2, name: '面部护理', price: 298, duration: 90 },
+            { id: 3, name: '美甲服务', price: 128, duration: 45 }
+        ];
+
+        // 模拟可用时间段生成
+        function generateTimeSlots(date, serviceId) {
+            const selectedDate = new Date(date);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            if (selectedDate < today) {
+                return { error: '不能预约过去的日期' };
+            }
+            
+            const dayOfWeek = selectedDate.getDay();
+            if (dayOfWeek === 0) {
+                return { error: '周日不营业，请选择周一至周六' };
+            }
+            
+            const service = services.find(s => s.id == serviceId);
+            if (!service) {
+                return { error: '服务不存在' };
+            }
+            
+            const timeSlots = [];
+            const startHour = 9;
+            const endHour = 18;
+            
+            for (let hour = startHour; hour < endHour; hour++) {
+                const startTime = `${hour.toString().padStart(2, '0')}:00`;
+                const endTime = `${(hour + 1).toString().padStart(2, '0')}:00`;
+                
+                timeSlots.push({
+                    start_time: startTime,
+                    end_time: endTime
+                });
+            }
+            
+            return { timeSlots };
+        }
+
+        function testTimeSlots() {
+            const date = document.getElementById('testDate').value;
+            const serviceId = document.getElementById('testService').value;
+            const resultDiv = document.getElementById('testResult');
+            const resultContent = document.getElementById('resultContent');
+            
+            if (!date || !serviceId) {
+                resultContent.innerHTML = '<p style="color: red;">请选择日期和服务</p>';
+                resultDiv.style.display = 'block';
+                return;
+            }
+            
+            const result = generateTimeSlots(date, serviceId);
+            
+            if (result.error) {
+                resultContent.innerHTML = `<p style="color: red;">错误: ${result.error}</p>`;
+            } else {
+                const timeSlotOptions = result.timeSlots.map(slot => 
+                    `${slot.start_time} - ${slot.end_time}`
+                ).join('<br>');
+                
+                resultContent.innerHTML = `
+                    <p><strong>可用时间段:</strong></p>
+                    <p>${timeSlotOptions}</p>
+                    <p><strong>总计:</strong> ${result.timeSlots.length} 个时间段</p>
+                `;
+            }
+            
+            resultDiv.style.display = 'block';
+        }
+
+        // 设置最小日期为今天
+        document.getElementById('testDate').min = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html> 
